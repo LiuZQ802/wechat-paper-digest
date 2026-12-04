@@ -263,8 +263,14 @@ if __name__ == "__main__":
     import os
     ap = argparse.ArgumentParser()
     ap.add_argument("--accent", default=ACCENT)
-    ap.add_argument("--qr", default="../../assets/qrcode.png", help="WeChat account QR code shown in the email tab")
+    ap.add_argument("--qr", default=None,
+                    help="WeChat account QR code shown in the email tab. Default: the project's assets/qrcode.png "
+                         "two levels up if it exists, otherwise the skill's own assets/qrcode.png")
     args = ap.parse_args()
+    if args.qr is None:
+        project_qr = "../../assets/qrcode.png"
+        skill_qr = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "qrcode.png")
+        args.qr = project_qr if os.path.exists(project_qr) else os.path.relpath(skill_qr).replace(os.sep, "/")
     ACCENT = args.accent
     md = open("article.md", encoding="utf-8").read()
     pub_title, pub_summary, md = split_pubinfo(md)
