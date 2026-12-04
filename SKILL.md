@@ -53,7 +53,11 @@ For each PDF:
    ```
    It produces `cover_candidates/`, `text.txt`, `manifest.json` and `figures_raw/`. With `mineru_api`, also run `scripts/mineru_extract.py ... --engine-config <path to engine.json>` and use its `mineru/` images as the figure source. On failure, report it and fall back to the pymupdf figures. Vector figures that neither engine captures can be cropped from the PDF page with PyMuPDF `get_pixmap(dpi=300, clip=...)`. Keep the crop script in the output folder.
 
-2. **Pick the cover page**: prefer the page that shows journal or venue, title, institution and authors together. Skip publisher landing pages ("To cite this article", "Crossmark") unless no other page has all four. Copy it to `cover.png`.
+2. **Pick the cover page and crop it to the header**: prefer the page that shows journal or venue, title, institution and authors together. Skip publisher landing pages ("To cite this article", "Crossmark") unless no other page has all four. The cover image keeps only the header: journal or venue line and logos, title, authors and affiliations, ending just above the abstract. Do not use the whole page. Run:
+   ```bash
+   python <skill_dir>/scripts/crop_cover.py <pdf_path> <page_number> <output_dir>/cover.png
+   ```
+   The script stops above the "Abstract" heading or its shaded box. For layouts with no heading, such as ACM, it stops above the first long non-affiliation paragraph. It also blanks rotated margin stamps such as the arXiv identifier. Always look at the result. If the crop cuts into the abstract or misses the affiliations, adjust with a manual PyMuPDF clip.
 
 3. **Read the text** and pull out venue, title, authors and affiliations, abstract, DOI or arXiv ID, volume and pages, data availability, and the acceptance status. A venue or honor such as "NeurIPS 2026 Oral" counts only when the paper or its repository states it.
 
