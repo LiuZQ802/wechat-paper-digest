@@ -7,6 +7,9 @@ Run from an output folder: python <skill_dir>/scripts/build_preview.py [--accent
 - **bold** renders as theme-colored <strong class="accent">, *italic* as <em>.
 - "## N 标题" renders as a numbered badge heading, a standalone bold line as <h1>.
 - Each image plus its "**图N**说明" caption (or a "**表N**标题" line before a table image) renders as a fig-marker block.
+- If email.md exists in the folder, the page gets two tabs: 公众号正文 and 推介邮件. email.md holds a
+  "**主题**" block and a "**正文**" block. Placeholders written as 【...】 are highlighted, and the subject and
+  body each get a plain-text copy button.
 """
 import html
 import re
@@ -41,6 +44,12 @@ HEAD = """<!DOCTYPE html>
   .pub-label {{ flex-shrink: 0; font-weight: bold; color: {a}; width: 40px; }}
   .pub-text {{ flex: 1; font-size: 15px; line-height: 1.7; color: #333; }}
   .pub-row button {{ flex-shrink: 0; background: #fff; color: {a}; border: 1px solid {a}; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }}
+  .tabs {{ max-width: 680px; margin: 0 auto 16px auto; display: flex; gap: 4px; border-bottom: 2px solid {a}; }}
+  .tab {{ background: #e6e9ef; color: #333; border: none; border-radius: 6px 6px 0 0; padding: 10px 22px; font-size: 15px; cursor: pointer; }}
+  .tab.active {{ background: {a}; color: #fff; font-weight: bold; }}
+  #email-body p {{ font-size: 15px; line-height: 1.8; color: #333; margin: 0 0 14px 0; }}
+  #email-body mark {{ background: #fff3c4; color: #8a5a00; padding: 0 2px; }}
+  .email-subject {{ font-size: 16px; font-weight: bold; color: #222; }}
 </style>
 </head>
 <body>
@@ -80,6 +89,10 @@ function copyText(id, btn) {
   var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
   try { document.execCommand('copy'); done(); } catch (e) { alert('复制失败，请手动复制。'); }
   document.body.removeChild(ta);
+}
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(function (p) { p.hidden = p.id !== id; });
+  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
 }
 </script>
 </body>
@@ -187,17 +200,83 @@ def pubinfo_html(title, summary):
     return '  <div class="pubinfo">\n' + "\n".join(rows) + "\n  </div>\n\n"
 
 
+def email_html(md, qr=None):
+    """Render email.md (a **主题** block, then a **正文** block) as the second tab pane.
+
+    When qr points to an existing image, it is shown under the paragraph that holds 【二维码】.
+    """
+    blocks = [b.strip() for b in md.split("\n\n")]
+    subject, body, mode = "", [], None
+    for b in blocks:
+        if b == "**主题**":
+            mode = "subject"
+            continue
+        if b == "**正文**":
+            mode = "body"
+            continue
+        if not b:
+            continue
+        if mode == "subject" and not subject:
+            subject = b
+        elif mode == "body":
+            body.append(b)
+
+    def para(t):
+        t = html.escape(t, quote=False).replace("\n", "<br>")
+        return re.sub(r"(【[^】]*】)", r"<mark>\1</mark>", t)
+
+    import os
+    out = []
+    for b in body:
+        out.append(f"      <p>{para(b)}</p>")
+        if "【二维码】" in b and qr and os.path.exists(qr):
+            out.append(f'      <p><img src="{html.escape(qr)}" alt="公众号二维码" style="width:180px;display:block;">'
+                       f'<span class="note">二维码图片需手动拖入邮件</span></p>')
+    paras = "\n".join(out)
+    return f"""<div id="tab-email" class="tab-pane" hidden>
+  <div class="pubinfo">
+    <div class="pub-row"><div class="pub-label">主题</div><div class="pub-text email-subject" id="email-subject">{html.escape(subject)}</div><button onclick="copyText('email-subject', this)">复制主题</button></div>
+  </div>
+  <div class="toolbar">
+    <button onclick="copyText('email-body', this)">复制邮件正文</button>
+    <span class="note">黄色底标出的【】内容需要发送前补全</span>
+  </div>
+  <div class="canvas">
+    <div id="email-body">
+{paras}
+    </div>
+  </div>
+</div>
+"""
+
+
+TABS = """  <div class="tabs">
+    <button class="tab active" onclick="showTab('tab-article', this)">公众号正文</button>
+    <button class="tab" onclick="showTab('tab-email', this)">推介邮件</button>
+  </div>
+<div id="tab-article" class="tab-pane">
+"""
+
+
 if __name__ == "__main__":
     import argparse
+    import os
     ap = argparse.ArgumentParser()
     ap.add_argument("--accent", default=ACCENT)
-    ACCENT = ap.parse_args().accent
+    ap.add_argument("--qr", default="../../assets/qrcode.png", help="WeChat account QR code shown in the email tab")
+    args = ap.parse_args()
+    ACCENT = args.accent
     md = open("article.md", encoding="utf-8").read()
     pub_title, pub_summary, md = split_pubinfo(md)
     head = HEAD.format(title=pub_title or TITLE, a=ACCENT)
     head = head.replace('  <div class="canvas" id="copy-source">',
                         pubinfo_html(pub_title, pub_summary) + '  <div class="canvas" id="copy-source">', 1)
-    page = head + build(md) + TAIL
+    tail = TAIL
+    if os.path.exists("email.md"):
+        head = head.replace('  <div class="toolbar">', TABS + '  <div class="toolbar">', 1)
+        email = email_html(open("email.md", encoding="utf-8").read(), args.qr)
+        tail = TAIL.replace("  </div>\n\n<script>", "  </div>\n</div>\n" + email + "\n<script>", 1)
+    page = head + build(md) + tail
     with open("preview.html", "w", encoding="utf-8") as f:
         f.write(page)
     print("preview.html written")
