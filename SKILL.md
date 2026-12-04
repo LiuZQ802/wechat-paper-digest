@@ -105,8 +105,8 @@ Write the suggested title in this three-part hook style:
 Reference example: `别让大模型再“瞎猜”SQL了！NeurIPS 2026 Spotlight：通过交互搜索找回用户真实意图`
 
 - **Hook:** a short spoken-style sentence that states the paper's core problem or contribution accurately, and ends with `！`. Name the task concretely, for example SQL, 图表 or 空间分析. Do not force a fixed opener such as `别让……了`. Use it only when it fits the paper, and otherwise state the point directly, for example `大模型做空间分析，能跑通还要跑得对！`. A vague hook such as `“跑通就算完”` that does not say what goes wrong is not acceptable.
-- More examples: `大模型做空间分析，能跑通还要跑得对！IJDE 2026：GeoAnalysisAgent逐步校验中间结果，任务成功率提到82.8%`. When a hook is rejected, offer a few alternatives built on a different summary of the core contribution, not rewordings of the same opener.
-- **Source or identity:** a venue with its honor only when the paper or repository states the acceptance. For a preprint or an unverified venue, use a supported identity such as `港理工×字节新作` or `微软开源`.
+- More examples: `大模型做空间分析，能跑通还要跑得对！IJDE期刊新作：GeoAnalysisAgent逐步校验中间结果，任务成功率提到82.8%`. When a hook is rejected, offer a few alternatives built on a different summary of the core contribution, not rewordings of the same opener.
+- **Source or identity:** a venue with its honor only when the paper or repository states the acceptance. Use the `name + year` form, such as `NeurIPS 2026 Oral` or `SIGMOD 2026`, only for conferences. A journal is not a conference: write it as a journal, such as `IJDE期刊新作`, never `IJDE 2026`. For a preprint or an unverified venue, use a supported identity such as `港理工×字节新作` or `微软开源`.
 - **Payoff:** what the method does and what it recovers or saves for the user. Keep any number exactly as reported.
 - About 40 Chinese characters at most. No `文献荐读 |` prefix.
 
