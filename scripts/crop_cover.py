@@ -45,15 +45,16 @@ def main():
         if STOP.match(b[4]):
             stop_y = b[1]
             break
-    if stop_y is None:
-        # Layouts such as ACM put the abstract paragraph right under the authors with no heading.
-        # Stop at the first long paragraph that is not an affiliation or contact block.
-        aff = re.compile(r"universit|institut|college|school|department|laborator|academy|@|corresponding", re.I)
-        for i, b in enumerate(blocks):
-            if i >= 2 and len(b[4]) > 350 and not aff.search(b[4]):
+    # Layouts such as ACM put the abstract paragraph right under the authors with no heading, and a later
+    # "Introduction" heading would let the whole abstract in. Also find the first long paragraph that is not
+    # an affiliation or contact block, and stop at whichever comes first.
+    aff = re.compile(r"universit|institut|college|school|department|laborator|academy|@|corresponding", re.I)
+    for i, b in enumerate(blocks):
+        if i >= 2 and len(b[4]) > 350 and not aff.search(b[4]):
+            if stop_y is None or b[1] < stop_y:
                 stop_y = b[1]
-                print("note: no Abstract heading, stopped above the first long non-affiliation paragraph")
-                break
+                print("note: stopped above the first long non-affiliation paragraph (abstract without heading)")
+            break
     if stop_y is None:
         stop_y = page.rect.height * 0.45
         print("warning: no Abstract/Keywords/Introduction block found, kept the top 45% of the page")
