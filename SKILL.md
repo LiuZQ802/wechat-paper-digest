@@ -57,7 +57,7 @@ For each PDF:
    ```bash
    python <skill_dir>/scripts/crop_cover.py <pdf_path> <page_number> <output_dir>/cover.png
    ```
-   The script stops above the "Abstract" heading or its shaded box. For layouts with no heading, such as ACM, it stops above the first long non-affiliation paragraph. It also blanks rotated margin stamps such as the arXiv identifier. Always look at the result. If the crop cuts into the abstract or misses the affiliations, adjust with a manual PyMuPDF clip.
+   The script stops above the "Abstract" heading or its shaded box. For layouts with no heading, such as ACM, it stops above the first long non-affiliation paragraph. It also blanks rotated margin stamps such as the arXiv identifier. Always look at the result. If the crop cuts into the abstract or misses the affiliations, adjust with a manual PyMuPDF clip. Some layouts, such as ICML, put the affiliations in a footnote at the bottom of the first column. In that case crop the affiliation line from the footnote at the same scale and append it centered below the authors, leaving out the correspondence emails.
 
 3. **Read the text** and pull out venue, title, authors and affiliations, abstract, DOI or arXiv ID, volume and pages, data availability, and the acceptance status. A venue or honor such as "NeurIPS 2026 Oral" counts only when the paper or its repository states it.
 
