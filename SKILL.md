@@ -1,6 +1,6 @@
 ---
 name: wechat-paper-digest
-description: Batch-convert academic paper PDFs into WeChat official-account ("公众号") paper-recommendation articles, or revise an existing output folder. Produces a cover screenshot, curated original figures, rendered tables, a rigorous Chinese article.md, meta.md with a hook-style title and share summary, and a styled preview.html with a one-click rich-text copy button for pasting into the Xiumi (秀米) editor. Use when the user wants to turn one or more paper PDFs into a 公众号/WeChat article draft, asks to "做公众号推文", "论文荐读", "论文解读", or batch-process a folder of papers into posts. Keeps claims, numbers and publication status traceable to the paper, and keeps article.md, meta.md and preview.html synchronized.
+description: Batch-convert academic paper PDFs into WeChat official-account ("公众号") paper-recommendation articles, or revise an existing output folder. Produces a cover screenshot, curated original figures, rendered tables, a rigorous Chinese article.md, meta.md with a 文献荐读 title and share summary, and a styled preview.html with a one-click rich-text copy button for pasting into the Xiumi (秀米) editor. Use when the user wants to turn one or more paper PDFs into a 公众号/WeChat article draft, asks to "做公众号推文", "论文荐读", "论文解读", or batch-process a folder of papers into posts. Keeps claims, numbers and publication status traceable to the paper, and keeps article.md, meta.md and preview.html synchronized.
 ---
 
 # WeChat Paper Digest
@@ -72,7 +72,7 @@ For each PDF:
    - Name files `fig1.<ext>`, `fig2.<ext>` ... in article order, keeping the real extension.
 
 7. **Write `article.md`** following `references/format-rules.md`'s structure and `references/writing-style.md`:
-   - **Title and summary first**: the file opens with a `**标题**` block holding the suggested hook-style title, then a `**摘要**` block holding a plain-text summary of **at most 120 characters, counting every character including punctuation, letters and digits**, both before the cover image. These are for the publisher to copy into the WeChat backend. The summary is the same as the share summary in `meta.md`. It states the problem, what the method does and one headline result, with no bold.
+   - **Title and summary first**: the file opens with a `**标题**` block holding the suggested 文献荐读 title, then a `**摘要**` block holding a plain-text summary of **at most 120 characters, counting every character including punctuation, letters and digits**, both before the cover image. These are for the publisher to copy into the WeChat backend. The summary is the same as the share summary in `meta.md`. It states the problem, what the method does and one headline result, with no bold.
    - **内容导读**: two or three short paragraphs, about 350 to 450 Chinese characters. Cover background, the concrete problem, the key finding and mechanism, the strongest result with a protocol-matched baseline comparison, and the specific significance. Every sentence carries a concrete fact.
    - **Guide logic**: build the guide as one causal chain with no jumps. In order: why the task needs what it needs (e.g. why GIS analysis takes several steps), what requirement follows (why the steps must connect), why current methods fail that requirement, how the method answers each failure, and what it achieves. Each sentence must follow from the one before. State the example objectively, without signposting such as `比如论文中的……` or `以……为例`. Name the real unmet need as the problem, never "a tool has not been used yet". See `references/writing-style.md` 行文秩序.
    - **Links**: `项目地址` (when a repository exists) and `论文链接`, then the overview figure `图1`.
@@ -86,7 +86,7 @@ For each PDF:
 
 8. **Self-check `article.md`**: no rule-text leakage. Five or six numbered sections. Overview figure right after the links. Every number traced to the specific experiment it came from. Run the checks in `references/writing-style.md`: no em dash, no semicolon, no spaces between Chinese and adjacent Latin text or numbers, no bracketed asides, no denial-led or defensive phrasing, no vague qualifiers without a number. Rewrite anything that fails.
 
-9. **Write `meta.md`** (required): a suggested title and one or two alternatives in the hook style below, a share summary identical to the `摘要` block in `article.md` (at most 120 characters), cover-card guidance, and factual editing notes. The notes record which paper figure or table each item comes from, the venue evidence, repository license and release details, and any number you derived yourself. Always state the suggested title explicitly when reporting back.
+9. **Write `meta.md`** (required): a suggested title and one or two alternatives following the Title section below, a share summary identical to the `摘要` block in `article.md` (at most 120 characters), cover-card guidance, and factual editing notes. The notes record which paper figure or table each item comes from, the venue evidence, repository license and release details, and any number you derived yourself. Always state the suggested title explicitly when reporting back.
 
 9b. **Write `email.md`** for every article from the outreach email template. The default template is `templates/email-template.md`, the outreach email of the 时空智能GEOAI account of the 武汉大学珞珈时空计算课题组. A `邮件模板.md` in the project folder replaces it when present. Follow the template's fill-in rules. The recipient is the paper's **first author**. Address them by surname plus 老师, and note in `meta.md` when the Chinese surname was inferred from pinyin. State the venue as the paper states it, and write the research introduction in the template's order. Keep 【待填写】 placeholders for the post link and screenshot. `email.md` holds a `**主题**` block and a `**正文**` block.
 
@@ -100,17 +100,14 @@ After the batch, report per paper: output folder, cover page used, repository fo
 
 ## Title
 
-Write the suggested title in this three-part hook style:
+Use the exact prefix `文献荐读 | ` once. Combine the verified team, the paper's method or dataset name and one concrete research task or capability. Choose the clearer of these two patterns for the main title and use the other for an alternative in `meta.md`.
 
-`<口语化痛点钩子>！<出处或身份>：<方法做了什么，解决了用户的什么问题>`
+- Team first · `文献荐读 | 浙大团队提出NL2Traj，让轨迹数据库“听懂”自然语言！`
+- Contribution first · `文献荐读 | 地球嵌入赋能街景图像地理定位：伦敦大学学院团队提出S2EGL`
 
-Reference example: `别让大模型再“瞎猜”SQL了！NeurIPS 2026 Spotlight：通过交互搜索找回用户真实意图`
+Prefer a clear action over a suspense question. A short analogy or a single exclamation mark is optional. Aim for about 40 characters without shortening official method names. Preserve meaningful conditions such as “推理时”. Check affiliations and contributions against the paper. For joint work, credit the teams fairly or omit attribution if leadership is unclear. If no method is named, describe the finding or research object. Never invent an affiliation, release, venue, honor or result.
 
-- **Hook:** a short spoken-style sentence that states the paper's core problem or contribution accurately, and ends with `！`. Name the task concretely, for example SQL, 图表 or 空间分析. Do not force a fixed opener such as `别让……了`. Use it only when it fits the paper, and otherwise state the point directly, for example `大模型做空间分析，能跑通还要跑得对！`. A vague hook such as `“跑通就算完”` that does not say what goes wrong is not acceptable.
-- More examples: `大模型做空间分析，能跑通还要跑得对！IJDE期刊新作：GeoAnalysisAgent逐步校验中间结果，任务成功率提到82.8%`. When a hook is rejected, offer a few alternatives built on a different summary of the core contribution, not rewordings of the same opener.
-- **Source or identity:** a venue with its honor only when the paper or repository states the acceptance. Use the `name + year` form, such as `NeurIPS 2026 Oral` or `SIGMOD 2026`, only for conferences. A journal is not a conference: write it as a journal, such as `IJDE期刊新作`, never `IJDE 2026`. For a preprint or an unverified venue, use a supported identity such as `港理工×字节新作` or `微软开源`.
-- **Payoff:** what the method does and what it recovers or saves for the user. Keep any number exactly as reported.
-- About 40 Chinese characters at most. No `文献荐读 |` prefix.
+Keep the main title and share summary identical in the opening `**标题**` and `**摘要**` blocks of `article.md`, in `meta.md` and in the preview's publishing panel. Use the main title as the HTML page title. Keep alternatives in `meta.md` only.
 
 ## Using the HTML Preview
 
@@ -127,6 +124,6 @@ A paper's output is done only when:
 - the 结语 is a short summary paragraph plus a value paragraph, with no caveat ending
 - no em dash, semicolon, Chinese–Latin space, bracketed aside, defensive phrasing, availability statement or source note
 - `本文引用信息` is the paper's own citation in English APA
-- `meta.md` has a hook-style title, alternatives, a share summary and source notes
+- `meta.md` has a 文献荐读 title, alternatives, a share summary and source notes
 - `preview.html` matches `article.md`, shows the accent color and emphasis, and has a working copy button
 - the author bio appears only on an actual `authors.json` match
